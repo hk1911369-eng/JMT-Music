@@ -63,7 +63,7 @@ Open draft PRs at latest inspection:
 - #10 parallel EIRS identity repair; head 22203d97c63f2100460d28da8ba4598d47bde1d2; based on PR #9.
 - #11 EIRS identity repair described above.
 - #12 Smart Mix preview freshness described above.
-PR #4 is merged. No PR #11 or #12 reviews or inline review comments were returned. No merge, signing, publishing, release, deployment or distribution was performed or authorized.
+PR #4 remains open, draft and unmerged; live GitHub pull request API confirmed `state=open`, `draft=true`, `merged_at=null` on 31 December 2026. Earlier handoff text claiming it was merged was incorrect. No PR #11 or #12 reviews or inline review comments were returned. No merge, signing, publishing, release, deployment or distribution was performed or authorized.
 
 ### PR #5/#6 base comparison
 
@@ -95,4 +95,4 @@ Search the lesson index and inspect its evidence before applying lessons to a ne
 
 Rollback only focused commits on their respective feature branches; preserve main, historical evidence and unrelated PR work.
 
-Exact next action: poll the live PR #12 head and check whether GitHub Actions has returned runs for the latest documentation-only commit. Do not treat cancelled runs on the previous handoff SHA as source/test failures. The next source-level gate remains real-phone Smart Mix validation; without device evidence, keep the task in progress and unverified. Investigate the PR #5/#6 stack only if a concrete merge/review need arises. Keep all PRs draft/unmerged unless separately authorized.
+Exact next action: re-poll exact-head workflows for PR #12 SHA `b20d16273fb4c74c8c4d2c3a81b03f66085937f1`: EIRS run `52822595727` (job `163511846438`), Check run `52822595601` (Android job `163511848565`, Go job `163511849094`) and TV run `52822595621` (job `163511848042`). Latest poll on 31 December 2026 found all four jobs still queued with no steps started and no conclusions; investigate runner/queue delay through GitHub Actions status and logs before drawing conclusions. PR #4 remains open/draft/unmerged. The next product acceptance gate remains real-phone Smart Mix validation; without device evidence, keep the task in progress and unverified. Keep all PRs draft/unmerged unless separately authorized.
