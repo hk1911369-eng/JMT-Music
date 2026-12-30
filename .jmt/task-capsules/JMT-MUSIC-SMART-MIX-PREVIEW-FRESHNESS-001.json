@@ -71,8 +71,50 @@
     "No merge, signing, publishing, deployment or distribution without explicit authorization."
   ],
   "status": "in_progress",
-  "next_action": "Poll EIRS 51529138538, Check 51529138742 and TV 51529138505 on exact candidate 81ae4329fe0a7aa57839eeab71a6d3841fa97f27. Verify Android unit tests/dev APK, Go checks and TV APK. If any job is canceled, rerun the relevant job after the workflow reaches a terminal state. Record artifacts and update the handoff; keep PR #12 draft/unmerged.",
-  "candidate_commit": "81ae4329fe0a7aa57839eeab71a6d3841fa97f27",
-  "last_checkpoint": "Current source/test candidate 81ae4329fe0a7aa57839eeab71a6d3841fa97f27. LocalSmartMixSheet now stores both the exact candidate snapshot and a source revision. The preview is exposed only if candidate content and source revision both match. sourceRevision increments whenever the existing permission/pageState/retry LaunchedEffect restarts, so permission transitions and refreshed library state invalidate stale preview actions even when candidate content happens to compare equal. Regression test covers unchanged snapshot, changed history and changed source revision. EIRS/Check/TV runs on this exact SHA: EIRS 51529138538 queued, Check 51529138742 queued, TV 51529138505 queued at last observation. No test/build result on this final candidate yet.",
-  "test_first_observation": "The test-only commit fff5e8b3f134dea6a700e4ce44feb800a63571ea had EIRS run 51528400017 pass. Check 51528399896 and TV 51528399941 were canceled when implementation commits were pushed before their tests completed. The regression was not observed failing on CI; do not represent it as a red test."
+  "next_action": "Perform real-phone validation of Smart Mix permission transitions, source refresh invalidation, preview editing/regeneration, Add to Queue, Play Next, Play Mix, undo after intervening queue edits, process recreation and accessibility. Record only observed results; fix reproduced defects in a focused follow-up. Keep PR #12 draft/unmerged.",
+  "candidate_commit": "5bb92840b1ef99c2af203858cb3d23f5215f283a",
+  "last_checkpoint": "Exact current PR #12 candidate 5bb92840b1ef99c2af203858cb3d23f5215f283a has completed successfully: EIRS run 51529272491/job 159251446687; Check run 51529272494 with Android job 159251539210 and Backend · Go job 159251539699; TV run 51529272479/job 159251550453. Android unit tests and dev APK build passed; Go build/vet/tests passed; Android TV dev APK build passed. Artifacts: Android 17746445502 (373,215,134 bytes, SHA-256 3d951d61545d75e279a8a978a0a5e9176b1acb6326f0dd589fde93a68461524c); TV 17745161885 (101,287,639 bytes, SHA-256 07edb1bf4d1eaa174df2bec84daf9aca5706794bff05484c8f0d302e4f69ddf6). EIRS workflow succeeded on exact SHA. Physical-device permission, preview, queue, undo, process recreation, accessibility and listening validation remain outstanding; task remains in progress.",
+  "test_first_observation": "The test-only commit fff5e8b3f134dea6a700e4ce44feb800a63571ea had EIRS run 51528400017 pass. Check 51528399896 and TV 51528399941 were canceled when implementation commits were pushed before their tests completed. The regression was not observed failing on CI; do not represent it as a red test.",
+  "verified_workflows": [
+    {
+      "name": "JMT Music EIRS",
+      "run_id": "51529272491",
+      "job_id": "159251446687",
+      "conclusion": "success"
+    },
+    {
+      "name": "Check",
+      "run_id": "51529272494",
+      "jobs": [
+        {
+          "name": "Android",
+          "job_id": "159251539210",
+          "conclusion": "success"
+        },
+        {
+          "name": "Backend · Go",
+          "job_id": "159251539699",
+          "conclusion": "success"
+        }
+      ],
+      "artifact": {
+        "id": "17746445502",
+        "name": "bitchord-dev-debug",
+        "size_bytes": 373215134,
+        "sha256": "3d951d61545d75e279a8a978a0a5e9176b1acb6326f0dd589fde93a68461524c"
+      }
+    },
+    {
+      "name": "TV",
+      "run_id": "51529272479",
+      "job_id": "159251550453",
+      "conclusion": "success",
+      "artifact": {
+        "id": "17745161885",
+        "name": "bitchord-tv-dev-debug",
+        "size_bytes": 101287639,
+        "sha256": "07edb1bf4d1eaa174df2bec84daf9aca5706794bff05484c8f0d302e4f69ddf6"
+      }
+    }
+  ]
 }
