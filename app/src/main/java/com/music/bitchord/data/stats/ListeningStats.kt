@@ -22,6 +22,17 @@ import java.time.YearMonth
 import java.time.ZoneId
 import java.util.Locale
 
+/** Monotonic signal that this device's persisted listening history changed. */
+internal class LocalTrackSignalsRevision {
+    private val mutableRevision = MutableStateFlow(0)
+    val state: StateFlow<Int> = mutableRevision.asStateFlow()
+
+    @Synchronized
+    fun advance() {
+        mutableRevision.value = mutableRevision.value + 1
+    }
+}
+
 /**
  * What this device has listened to, kept on this device.
  *
@@ -56,16 +67,6 @@ import java.util.Locale
  * out as JSON because the user asked it to, and that is the only way any of this
  * goes anywhere.
  */
-/** Monotonic signal that this device's persisted listening history changed. */
-internal class LocalTrackSignalsRevision {
-    private val mutableRevision = MutableStateFlow(0)
-    val state: StateFlow<Int> = mutableRevision.asStateFlow()
-
-    fun advance() {
-        mutableRevision.value = mutableRevision.value + 1
-    }
-}
-
 object ListeningStats {
 
     private lateinit var directory: File
