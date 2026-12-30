@@ -14,7 +14,8 @@ Branch: fix/smart-mix-live-history-invalidation
 Base: PR #12 at 50160db92e16f946a572de2375b9f9facae362b5
 Objective: make local listening-history changes observable while the Smart Mix sheet remains open, so a stale preview is invalidated without requiring a library-page refresh.
 Scope: ListeningStats revision signal, LocalSmartMixSheet observation, focused regression coverage, task capsule and handoff only. No playback/queue/provider/network/dependency/package/signing changes.
-Status: implementation prepared; not yet CI-verified.
+Implementation commit: 4d3bc5aaa692bcf63601d708dc8f49bf5a1a1a58
+Status: source and regression test committed; not yet CI-verified.
 
 ## Current active task
 

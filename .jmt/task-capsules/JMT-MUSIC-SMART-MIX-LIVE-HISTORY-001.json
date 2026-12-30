@@ -63,5 +63,6 @@
   ],
   "recovery_plan": "Revert only the focused commit on fix/smart-mix-live-history-invalidation. Preserve PR #12 and main; do not rewrite either branch.",
   "status": "in_progress",
-  "next_action": "Review the exact diff, open a draft PR stacked on PR #12, and inspect exact-SHA EIRS/Android/Go/TV CI. Do not merge."
+  "next_action": "Create a draft PR stacked on PR #12, then verify EIRS, Android, Go and TV checks on the exact PR head. Do not merge.",
+  "candidate_commit": "4d3bc5aaa692bcf63601d708dc8f49bf5a1a1a58"
 }
