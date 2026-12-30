@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "task_id": "JMT-MUSIC-LISTENING-HISTORY-ATOMIC-WRITE-001",
+  "created_at": "2026-12-31T02:00:00+06:00",
+  "objective": "Prevent a failed listening-history bucket replacement from deleting the previous persisted bucket or advancing persistence revisions.",
+  "repository": {
+    "full_name": "hk1911369-eng/JMT-Music",
+    "branch": "fix/listening-history-atomic-write",
+    "starting_commit": "c2fa4679fba93a9e6d062b93d6e60cbf7914adda",
+    "stacked_on": "fix/smart-mix-live-history-invalidation",
+    "stacked_pr": 13
+  },
+  "scope": {
+    "allowed_paths": [
+      ".jmt/task-capsule.json",
+      ".jmt/task-capsules/JMT-MUSIC-LISTENING-HISTORY-ATOMIC-WRITE-001.json",
+      "app/src/main/java/com/music/bitchord/data/stats/ListeningStats.kt",
+      "app/src/main/java/com/music/bitchord/data/stats/AtomicBucketFile.kt",
+      "app/src/test/java/com/music/bitchord/data/stats/AtomicBucketFileTest.kt",
+      "docs/CURRENT_WORK_STATE.md"
+    ],
+    "prohibited_paths": [
+      "app/src/main/java/com/music/bitchord/playback/**",
+      "app/src/main/java/com/music/bitchord/download/**",
+      "app/src/main/java/com/music/bitchord/data/sources/**",
+      "app/src/main/java/com/music/bitchord/auth/**",
+      "shared/**",
+      "sharedUi/**",
+      "tv/**",
+      "wearos/**",
+      "backend/**",
+      "gradle/**",
+      ".github/workflows/**",
+      "local.properties",
+      "keystore.properties",
+      "*.jks",
+      "*.keystore",
+      "production signing, package IDs, providers, network behavior"
+    ]
+  },
+  "risk_level": "medium",
+  "dependencies": [
+    "PR #13 live local-history revision; exact base SHA c2fa4679fba93a9e6d062b93d6e60cbf7914adda"
+  ],
+  "acceptance_criteria": [
+    "A successful listening bucket replacement installs the new complete contents without deleting the previous file first.",
+    "A failed replacement leaves the previous persisted bucket intact.",
+    "The persistence callback, ListeningStats.version and localTrackSignalsRevision advance only after successful replacement.",
+    "Temporary files are cleaned up after both successful and failed writes.",
+    "Existing monthly JSON format and local history read compatibility remain unchanged.",
+    "Focused JVM regression tests cover successful replacement and failed replacement."
+  ],
+  "verification": [
+    "python3 scripts/jmt_eirs.py --check",
+    "python3 scripts/jmt_eirs.py --verify-live",
+    "python3 -m unittest discover -s tests -p 'test_jmt_eirs.py' -v",
+    "./gradlew testDevDebugUnitTest",
+    "./gradlew assembleDevDebug",
+    "Android TV and Go checks if affected",
+    "Inspect full diff and exact candidate SHA"
+  ],
+  "recovery_plan": "Revert only this focused task commit on fix/listening-history-atomic-write. Preserve PR #13, PR #12 and main. The previous monthly bucket remains intact if replacement fails.",
+  "status": "in_progress",
+  "next_action": "Run exact-head EIRS, Android unit tests/dev APK, Go and TV CI; inspect test results and artifacts before any merge decision."
+}

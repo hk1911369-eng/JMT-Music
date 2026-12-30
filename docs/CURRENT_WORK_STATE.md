@@ -116,3 +116,18 @@ Earlier docs-only PR #12 runs on `ea8cc23e39186bfcb4a394d625fdcca772aa92ee` (EIR
 The last source-changing candidate remains `5bb92840b1ef99c2af203858cb3d23f5215f283a`, with the successful EIRS, Android/Go and TV CI evidence and artifact checksums recorded above. That evidence does not verify subsequent documentation-only heads. No physical-device or listening validation has been performed. PR #12 remains open/draft/unmerged. No merge, signing, release, publishing, deployment or distribution is authorized.
 
 Exact next action: read the live PR #12 head SHA, list workflow runs for that exact SHA, and inspect runner assignment, job conclusions and artifacts. Do not push another PR-head commit while those runs are pending. If the queue remains blocked, report the observable GitHub Actions scheduling delay without guessing its root cause. After CI settles, record the exact outcome in the handoff without another unnecessary commit. Then pursue real-phone Smart Mix acceptance: permission transitions, source refresh invalidation, preview editing/regeneration, Add to Queue, Play Next, Play Mix, undo after intervening queue edits, process recreation, accessibility and actual listening. Keep PR #12 draft/unmerged until evidence and review support the next decision.
+
+
+## Active follow-up — atomic listening-history persistence
+
+Task: `JMT-MUSIC-LISTENING-HISTORY-ATOMIC-WRITE-001`
+Branch: `fix/listening-history-atomic-write`
+Base: PR #13 at `c2fa4679fba93a9e6d062b93d6e60cbf7914adda`
+
+Source inspection found a destructive fallback in `ListeningStats.write()`: after the first rename failed, it deleted the existing monthly JSON file before retrying the replacement. If the second rename also failed, the prior history was lost; the code nevertheless incremented the data version and local Smart Mix history revision. The EIRS lesson index was reviewed; its two verified lessons concern CI command ordering and GitHub API token scope, neither applies to this filesystem failure. No unrelated lesson was applied.
+
+The focused repair delegates replacement to a same-directory temporary-file helper, prefers an atomic filesystem move, and never pre-deletes the destination. Persistence version/revision callbacks run only after the move succeeds. Regression tests cover successful replacement and a simulated replacement failure that must preserve the previous file and suppress the callback. Monthly JSON format remains unchanged.
+
+Candidate status: source and tests prepared on this branch; no local Gradle execution is available in this session. Exact-head GitHub Actions results are pending and must be inspected before claiming verification. This task is stacked on PR #13 → PR #12; no merge, signing, release, deployment or distribution is authorized.
+
+Exact next action: inspect the complete branch diff, open a draft PR against `fix/smart-mix-live-history-invalidation`, then verify EIRS, Android, Go and TV workflows on the exact PR head. If CI remains queued, preserve the branch head and report the scheduling delay without guessing its cause.

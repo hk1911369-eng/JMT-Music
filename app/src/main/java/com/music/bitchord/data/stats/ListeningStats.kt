@@ -303,17 +303,12 @@ object ListeningStats {
      */
     private suspend fun write(key: String, snapshot: StoredBucket) = writeLock.withLock {
         runCatching {
-            directory.mkdirs()
             val file = File(directory, "$key.json")
-            val temporary = File(directory, "$key.json.tmp")
-            temporary.writeText(json.encodeToString(StoredBucket.serializer(), snapshot))
-            if (!temporary.renameTo(file)) {
-                // renameTo will not replace on some filesystems; the delete is
-                // the only thing standing between that and a .tmp per flush.
-                if (file.delete() && temporary.renameTo(file)) Unit else temporary.delete()
+            val encoded = json.encodeToString(StoredBucket.serializer(), snapshot)
+            writeTextAtomically(file, encoded) {
+                version++
+                localSignalsRevision.advance()
             }
-            version++
-            localSignalsRevision.advance()
         }.onFailure { Log.w(TAG, "Could not write listening bucket $key", it) }
     }
 
