@@ -80,6 +80,7 @@ fun LocalSmartMixSheet(
 ) {
     val storedSettings by AppSettings.localSmartMixSettings.collectAsStateWithLifecycle()
     val likedUris by OfflinePlaylists.liked.collectAsStateWithLifecycle()
+    val localHistoryRevision by ListeningStats.localTrackSignalsRevision.collectAsStateWithLifecycle()
     var settings by remember(storedSettings) { mutableStateOf(storedSettings) }
     var signals by remember { mutableStateOf<Map<String, LocalTrackSignal>?>(null) }
     var historyError by remember { mutableStateOf(false) }
@@ -99,7 +100,7 @@ fun LocalSmartMixSheet(
     val undoFailed = stringResource(R.string.smart_mix_undo_failed)
     val songs = (pageState as? UiState.Success)?.data.orEmpty()
 
-    LaunchedEffect(permissionGranted, pageState, retryRevision) {
+    LaunchedEffect(permissionGranted, pageState, retryRevision, localHistoryRevision) {
         sourceRevision++
         if (!permissionGranted || pageState !is UiState.Success) {
             signals = null
