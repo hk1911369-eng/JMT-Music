@@ -1,14 +1,14 @@
 # JMT Music — CURRENT WORK STATE
 
-Last refreshed: 22 December 2026 (Asia/Dhaka)  
-Canonical repository: https://github.com/hk1911369-eng/BitChord  
+Last refreshed: 31 December 2026 (Asia/Dhaka)  
+Canonical repository: https://github.com/hk1911369-eng/JMT-Music  
 Default branch: main  
-Active branch: feat/local-smart-mix-composer  
-Current task: JMT-MUSIC-LOCAL-SMART-MIX-001  
+Active branch: fix/smart-mix-stale-preview  
+Current task: JMT-MUSIC-SMART-MIX-PREVIEW-FRESHNESS-001  
 Stacked base: feat/jmt-music-eirs-continuity at ba15b2a0dddf0388d52ec65bf37c0d0034dfe057  
-PR #1: https://github.com/hk1911369-eng/BitChord/pull/1 — open, draft, unmerged; rebrand, optical-glass implementation and product research.  
-PR #2: https://github.com/hk1911369-eng/BitChord/pull/2 — open, draft, unmerged; EIRS foundation.  
-PR #3: https://github.com/hk1911369-eng/BitChord/pull/3 — open, draft, stacked on PR #2; unmerged.
+PR #1: https://github.com/hk1911369-eng/JMT-Music/pull/1 — open, draft, unmerged; rebrand, optical-glass implementation and product research.  
+PR #2: https://github.com/hk1911369-eng/JMT-Music/pull/2 — open, draft, unmerged; EIRS foundation.  
+PR #3: https://github.com/hk1911369-eng/JMT-Music/pull/3 — open, draft, stacked on PR #2; unmerged.
 
 ## Product north star
 
@@ -407,3 +407,16 @@ Next action: poll test-only Check/TV results, then final candidate EIRS/Check/TV
 - PR #11 refreshed EIRS candidate `9e6c754e6db42873645378e8cfce8506146b0651`: EIRS run 51527019073 passed; Check run 51527019140 completed successfully with Android job 159244146887 and Go job 159244147649 both successful. Android unit tests and dev APK build passed; Go build/vet/test passed.
 
 Next action: poll the three exact-head PR #12 runs above. If queued jobs remain pending, wait; if any job is canceled, rerun that job after its workflow is terminal. Record final artifacts and hashes, then update PR #12 and handoff. Keep draft/unmerged.
+
+## Exact-head verification refresh — 31 December 2026
+
+- Canonical repository: `hk1911369-eng/JMT-Music`; default branch `main` remains at `7fea3d11b6e76d142ff78ce36fd24034c820cac0`.
+- PR #11 EIRS identity repair: `fix/eirs-canonical-identity-base`, head `9e6c754e6db42873645378e8cfce8506146b0651`, base `ba15b2a0dddf0388d52ec65bf37c0d0034dfe057`; open/draft/unmerged. EIRS run 51527019073 passed; Check run 51527019140 passed with Android job 159244146887 and Go job 159244147649 successful.
+- Active follow-up PR #12: `fix/smart-mix-stale-preview`, exact head `5bb92840b1ef99c2af203858cb3d23f5215f283a`, base PR #7 head `01034791372d4df2d4defd72cb723b3deaa0be54`; open/draft/unmerged. Task `JMT-MUSIC-SMART-MIX-PREVIEW-FRESHNESS-001` remains in progress pending physical-device and listening validation.
+- Exact-head EIRS run 51529272491, job 159251446687: success. Exact-head Check run 51529272494: Android job 159251539210 passed (unit tests and dev APK build); Backend · Go job 159251539699 passed (go build, go vet, go test). Exact-head TV run 51529272479, job 159251550453: success.
+- Android dev artifact 17746445502, 373,215,134 bytes, SHA-256 `3d951d61545d75e279a8a978a0a5e9176b1acb6326f0dd589fde93a68461524c`. TV dev artifact 17745161885, 101,287,639 bytes, SHA-256 `07edb1bf4d1eaa174df2bec84daf9aca5706794bff05484c8f0d302e4f69ddf6`.
+- PR #12 changed source paths remain limited to `LocalSmartMixSheet.kt` and `LocalSmartMixSheetTest.kt`, plus task capsules and this handoff. No playback/queue internals, provider/network behavior, dependencies, package IDs or signing changed.
+- The test-first CI attempt was canceled before a red result; no failing regression test is claimed. The final exact-head regression tests and CI passed.
+- No physical-device test, actual listening journey, process-recreation verification, accessibility sign-off or release test is claimed. No PR merged; no signing, publishing, deployment or distribution performed.
+
+Next action: perform real-phone validation of permission transitions, source refresh invalidation, preview editing/regeneration, queue insertion, Play Next, Play Mix, undo after intervening queue edits, process recreation and accessibility. Fix only reproduced defects in a focused PR. Keep PR #12 draft and unmerged.
