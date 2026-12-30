@@ -56,6 +56,16 @@ import java.util.Locale
  * out as JSON because the user asked it to, and that is the only way any of this
  * goes anywhere.
  */
+/** Monotonic signal that this device's persisted listening history changed. */
+internal class LocalTrackSignalsRevision {
+    private val mutableRevision = MutableStateFlow(0)
+    val state: StateFlow<Int> = mutableRevision.asStateFlow()
+
+    fun advance() {
+        mutableRevision.value = mutableRevision.value + 1
+    }
+}
+
 object ListeningStats {
 
     private lateinit var directory: File
@@ -97,6 +107,11 @@ object ListeningStats {
      */
     @Volatile
     private var version = 0L
+
+    private val localSignalsRevision = LocalTrackSignalsRevision()
+
+    /** Bumped after this device's listening-signal data is successfully written or imported. */
+    val localTrackSignalsRevision: StateFlow<Int> = localSignalsRevision.state
 
     /** The last summary handed out, and what it was computed from. */
     private var cached: Cached? = null
@@ -297,6 +312,7 @@ object ListeningStats {
                 if (file.delete() && temporary.renameTo(file)) Unit else temporary.delete()
             }
             version++
+            localSignalsRevision.advance()
         }.onFailure { Log.w(TAG, "Could not write listening bucket $key", it) }
     }
 
@@ -573,6 +589,7 @@ object ListeningStats {
                         .writeText(json.encodeToString(StoredBucket.serializer(), bucket))
                 }.onFailure { Log.w(TAG, "Could not import bucket $key", it) }
             }
+            localSignalsRevision.advance()
         }
     }
 

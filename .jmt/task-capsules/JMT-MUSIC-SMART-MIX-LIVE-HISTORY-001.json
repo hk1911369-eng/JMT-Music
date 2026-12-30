@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "task_id": "JMT-MUSIC-SMART-MIX-LIVE-HISTORY-001",
+  "created_at": "2026-12-31T01:30:00+06:00",
+  "objective": "Invalidate a Local Smart Mix preview when this device's listening history changes while the sheet remains open, not only when the local-library page state is refreshed.",
+  "repository": {
+    "full_name": "hk1911369-eng/JMT-Music",
+    "branch": "fix/smart-mix-live-history-invalidation",
+    "starting_commit": "50160db92e16f946a572de2375b9f9facae362b5",
+    "stacked_on": "fix/smart-mix-stale-preview",
+    "stacked_pr": 12
+  },
+  "scope": {
+    "allowed_paths": [
+      ".jmt/task-capsule.json",
+      ".jmt/task-capsules/JMT-MUSIC-SMART-MIX-LIVE-HISTORY-001.json",
+      "app/src/main/java/com/music/bitchord/data/stats/ListeningStats.kt",
+      "app/src/main/java/com/music/bitchord/ui/screens/LocalSmartMixSheet.kt",
+      "app/src/test/java/com/music/bitchord/LocalSmartMixSheetTest.kt",
+      "docs/CURRENT_WORK_STATE.md"
+    ],
+    "prohibited_paths": [
+      "app/src/main/java/com/music/bitchord/playback/**",
+      "app/src/main/java/com/music/bitchord/download/**",
+      "app/src/main/java/com/music/bitchord/data/sources/**",
+      "app/src/main/java/com/music/bitchord/auth/**",
+      "shared/**",
+      "sharedUi/**",
+      "tv/**",
+      "wearos/**",
+      "backend/**",
+      "gradle/**",
+      ".github/workflows/**",
+      "local.properties",
+      "keystore.properties",
+      "*.jks",
+      "*.keystore",
+      ".jmt/evidence-ledger.json",
+      "production signing, package IDs, providers, network behavior"
+    ]
+  },
+  "risk_level": "low",
+  "dependencies": [
+    "PR #12 stale-preview snapshot/revision guard; exact base SHA 50160db92e16f946a572de2375b9f9facae362b5"
+  ],
+  "acceptance_criteria": [
+    "ListeningStats exposes a monotonic revision for successfully persisted or imported device-local listening data.",
+    "LocalSmartMixSheet observes local listening-history revision changes and reloads localTrackSignals when they occur.",
+    "A previously generated preview becomes non-actionable when history revision changes, even if library pageState and liked URIs remain unchanged.",
+    "Existing permission, local-library and liked-state invalidation behavior remains intact.",
+    "No remote/peer listening signals are included in local Smart Mix candidates.",
+    "No queue, playback, provider, network, dependency, application ID or signing behavior changes.",
+    "A regression test proves a live history revision invalidates an otherwise unchanged candidate snapshot."
+  ],
+  "verification": [
+    "python3 scripts/jmt_eirs.py --check",
+    "python3 scripts/jmt_eirs.py --verify-live",
+    "python3 -m unittest discover -s tests -p 'test_jmt_eirs.py' -v",
+    "./gradlew testDevDebugUnitTest",
+    "./gradlew assembleDevDebug",
+    "Android TV and Go checks where repository workflows require them",
+    "Inspect complete diff and verify all checks on exact candidate SHA"
+  ],
+  "recovery_plan": "Revert only the focused commit on fix/smart-mix-live-history-invalidation. Preserve PR #12 and main; do not rewrite either branch.",
+  "status": "in_progress",
+  "next_action": "Review the exact diff, open a draft PR stacked on PR #12, and inspect exact-SHA EIRS/Android/Go/TV CI. Do not merge."
+}

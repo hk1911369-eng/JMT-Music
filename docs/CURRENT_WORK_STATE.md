@@ -7,6 +7,15 @@ Upstream: kushagrasinghx/BitChord
 Default branch: main
 Main SHA: 7fea3d11b6e76d142ff78ce36fd24034c820cac0
 
+## Active follow-up task
+
+Task: JMT-MUSIC-SMART-MIX-LIVE-HISTORY-001
+Branch: fix/smart-mix-live-history-invalidation
+Base: PR #12 at 50160db92e16f946a572de2375b9f9facae362b5
+Objective: make local listening-history changes observable while the Smart Mix sheet remains open, so a stale preview is invalidated without requiring a library-page refresh.
+Scope: ListeningStats revision signal, LocalSmartMixSheet observation, focused regression coverage, task capsule and handoff only. No playback/queue/provider/network/dependency/package/signing changes.
+Status: implementation prepared; not yet CI-verified.
+
 ## Current active task
 
 Task: JMT-MUSIC-SMART-MIX-PREVIEW-FRESHNESS-001

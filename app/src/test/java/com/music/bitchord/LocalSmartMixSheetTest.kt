@@ -4,6 +4,7 @@ import com.music.bitchord.data.LocalSmartMix
 import com.music.bitchord.data.model.QueueEntryIdentity
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.stats.LocalTrackSignal
+import com.music.bitchord.data.stats.LocalTrackSignalsRevision
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -96,6 +97,24 @@ class LocalSmartMixSheetTest {
 
         assertEquals(listOf(second), updated.selections)
         assertEquals(240_000L, updated.totalDurationMs)
+    }
+
+    @Test
+    fun liveListeningHistoryRevisionInvalidatesAnOtherwiseUnchangedPreview() {
+        val local = song("local-id", "content://music/local-id")
+        val candidates = buildLocalSmartMixCandidates(
+            songs = listOf(local),
+            signals = mapOf("local-id" to LocalTrackSignal(playCount = 2, lastPlayedAtMs = 100L)),
+            likedUris = emptySet(),
+        )
+        val revision = LocalTrackSignalsRevision()
+        val previewRevision = revision.state.value
+
+        assertTrue(isLocalSmartMixPreviewCurrent(candidates, candidates, previewRevision, revision.state.value))
+
+        revision.advance()
+
+        assertFalse(isLocalSmartMixPreviewCurrent(candidates, candidates, previewRevision, revision.state.value))
     }
 
     @Test
