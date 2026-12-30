@@ -12,7 +12,7 @@ Main SHA: 7fea3d11b6e76d142ff78ce36fd24034c820cac0
 Task: JMT-MUSIC-SMART-MIX-PREVIEW-FRESHNESS-001
 PR: #12 — https://github.com/hk1911369-eng/JMT-Music/pull/12
 Branch: fix/smart-mix-stale-preview
-Current branch head: 520944cddbb421f646e60252234ee645194d6da4
+Previous handoff head before this refresh: dda444656f2f810928f015f7cef6c9cfa953ab00
 Base: feat/local-smart-mix-ui-queue at 01034791372d4df2d4defd72cb723b3deaa0be54 (PR #7)
 Source/test candidate: 5bb92840b1ef99c2af203858cb3d23f5215f283a
 Status: open, draft, unmerged.
@@ -28,11 +28,7 @@ The source/test candidate 5bb92840b1ef99c2af203858cb3d23f5215f283a has successfu
 - Android dev artifact 17746445502, 373,215,134 bytes, SHA-256 3d951d61545d75e279a8a978a0e5a9176b1acb6326f0dd589fde93a68461524c.
 - Android TV dev artifact 17745161885, 101,287,639 bytes, SHA-256 07edb1bf4d1eaa174df2bec84daf9aca5706794bff05484c8f0d302e4f69ddf6.
 
-The current branch head 520944cddbb421f646e60252234ee645194d6da4 is a documentation-only handoff commit; no source code changed. Exact-head workflow evidence at last poll:
-- EIRS run 52821586537, job 163508435237 — queued.
-- Check run 52821586193 — Android job 163508433857 queued; Go job 163508434388 queued.
-- TV run 52821586231, job 163508434849 — queued.
-All four jobs had no steps started. No pass/fail result is claimed for this handoff-only head.
+The handoff-only commit 520944cddbb421f646e60252234ee645194d6da4 had EIRS run 52821586537, Check run 52821586193 and TV run 52821586231 queued at the first poll. All three runs later completed with conclusion cancelled at 2026-12-30T19:22:00Z after a subsequent documentation commit; cancellation is not a test failure. The later handoff-only commit dda444656f2f810928f015f7cef6c9cfa953ab00 has no check-runs or workflow runs returned at the latest poll. Neither handoff commit changed source code. No pass/fail result is claimed for either handoff-only commit.
 
 ### Outstanding acceptance criteria
 
@@ -99,4 +95,4 @@ Search the lesson index and inspect its evidence before applying lessons to a ne
 
 Rollback only focused commits on their respective feature branches; preserve main, historical evidence and unrelated PR work.
 
-Exact next action: poll the queued PR #12 workflows for head 520944cddbb421f646e60252234ee645194d6da4. If they complete, record actual conclusions. The next source-level gate is real-phone Smart Mix validation; without device evidence, keep the task in progress and unverified. Investigate the PR #5/#6 stack only if a concrete merge/review need arises. Keep all PRs draft/unmerged unless separately authorized.
+Exact next action: poll the live PR #12 head and check whether GitHub Actions has returned runs for the latest documentation-only commit. Do not treat cancelled runs on the previous handoff SHA as source/test failures. The next source-level gate remains real-phone Smart Mix validation; without device evidence, keep the task in progress and unverified. Investigate the PR #5/#6 stack only if a concrete merge/review need arises. Keep all PRs draft/unmerged unless separately authorized.
