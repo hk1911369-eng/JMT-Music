@@ -420,3 +420,17 @@ Next action: poll the three exact-head PR #12 runs above. If queued jobs remain 
 - No physical-device test, actual listening journey, process-recreation verification, accessibility sign-off or release test is claimed. No PR merged; no signing, publishing, deployment or distribution performed.
 
 Next action: perform real-phone validation of permission transitions, source refresh invalidation, preview editing/regeneration, queue insertion, Play Next, Play Mix, undo after intervening queue edits, process recreation and accessibility. Fix only reproduced defects in a focused PR. Keep PR #12 draft and unmerged.
+
+
+## Live continuation checkpoint — 31 December 2026
+
+- Canonical repository: `hk1911369-eng/JMT-Music`; default branch `main` remains `7fea3d11b6e76d142ff78ce36fd24034c820cac0`.
+- Active PR #12 branch: `fix/smart-mix-stale-preview`; branch head at this checkpoint: `e42daa91d006dc570439b45511e30f31c4032575`; base PR #7 branch `feat/local-smart-mix-ui-queue` at `01034791372d4df2d4defd72cb723b3deaa0be54`. PR #12 is open, draft and unmerged.
+- The source/test candidate remains `5bb92840b1ef99c2af203858cb3d23f5215f283a`; its EIRS, Android/Go Check and Android TV workflows and both dev artifacts are recorded above. The later `e42daa91...` commit contains handoff metadata only and does not change the Smart Mix implementation or tests.
+- Fresh exact-head workflows for `e42daa91...` are still queued: EIRS run `52819624751` / job `163501740658`; Check run `52819624773` / Android job `163501741922` and Go job `163501741402`; TV run `52819624791` / job `163501741216`. No success or failure is claimed for these runs. Commit check-runs and branch head both identify `e42daa91...`.
+- PR #11 EIRS identity repair remains open/draft/unmerged at `9e6c754e6db42873645378e8cfce8506146b0651`; exact-head EIRS run `51527019073` and Check run `51527019140` passed, including Android tests/build and Go build/vet/tests. PR description was corrected to distinguish current-head evidence from older candidate evidence.
+- Task capsule: `.jmt/task-capsule.json`; task `JMT-MUSIC-SMART-MIX-PREVIEW-FRESHNESS-001`; status remains `in_progress`. No code defect has been reproduced since the source/test candidate passed. No device, listening, accessibility or process-recreation validation has been performed.
+- Reviews: PR #12 currently has zero submitted reviews and zero inline review comments. Both PR #11 and #12 remain draft; no merge, signing, release, deployment or distribution occurred.
+- Rollback: revert only the focused commits on `fix/smart-mix-stale-preview`; preserve PR #7 and `main`. No source changes are included in this checkpoint.
+
+**Exact next action:** poll the queued PR #12 exact-head workflows. If they complete successfully, proceed to real-phone validation of permission transitions, source refresh invalidation, preview editing/regeneration, queue actions, undo, process recreation and accessibility. If the device is unavailable, keep the task explicitly unverified rather than substituting CI. Fix only defects reproduced with evidence.
