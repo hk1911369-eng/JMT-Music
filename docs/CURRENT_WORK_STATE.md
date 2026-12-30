@@ -434,3 +434,17 @@ Next action: perform real-phone validation of permission transitions, source ref
 - Rollback: revert only the focused commits on `fix/smart-mix-stale-preview`; preserve PR #7 and `main`. No source changes are included in this checkpoint.
 
 **Exact next action:** poll the queued PR #12 exact-head workflows. If they complete successfully, proceed to real-phone validation of permission transitions, source refresh invalidation, preview editing/regeneration, queue actions, undo, process recreation and accessibility. If the device is unavailable, keep the task explicitly unverified rather than substituting CI. Fix only defects reproduced with evidence.
+
+
+## Live continuation checkpoint — 31 December 2026 (latest recovery)
+
+- Canonical repository: `hk1911369-eng/JMT-Music`; `main` remains at `7fea3d11b6e76d142ff78ce36fd24034c820cac0`.
+- PR #12 remains open/draft/unmerged on `fix/smart-mix-stale-preview`, head `2bf3a08152c8f567c9cc86cfad1421da95973d75`, base `feat/local-smart-mix-ui-queue` at `01034791372d4df2d4defd72cb723b3deaa0be54`. Source/test candidate `5bb92840b1ef99c2af203858cb3d23f5215f283a` has passed exact-candidate EIRS, Android unit tests/dev APK build, Go build/vet/tests and Android TV build as recorded above. No device validation is claimed.
+- The previous handoff-only commit `e42daa91d006dc570439b45511e30f31c4032575` had its EIRS, Check and TV runs cancelled after a subsequent push. The current PR head `2bf3a08152c8f567c9cc86cfad1421da95973d75` has exact-head workflows pending: EIRS run `52820155972` / job `163503571427`; Check run `52820155816` / Android job `163503573423` and Go job `163503572846`; TV run `52820155797` / job `163503573251`. At recovery, all four jobs remained queued with no steps started and no conclusions. No exact-head pass/fail is claimed.
+- PR #11 remains open/draft/unmerged at `9e6c754e6db42873645378e8cfce8506146b0651`; exact-head EIRS run `51527019073` and Check run `51527019140` passed, including Android tests/build and Go checks.
+- Live branch comparison found PR #5 and PR #6 still target `fix/eirs-canonical-identity-base`; their PR API base SHA is `d5613a8c0aca22aa678f49918f6f86d32c70d19f`, while the current branch ref is `9e6c754e6db42873645378e8cfce8506146b0651`. GitHub compare reports the current branch is three commits ahead of the older SHA and not behind. This is recorded as a base-ref snapshot discrepancy; no retarget or branch rewrite was performed.
+- PR #11 and PR #12 have zero submitted reviews and zero inline review comments in the latest review queries. Both remain draft/unmerged. No merge, signing, release, publishing, deployment or distribution occurred.
+- No source changes were made during this recovery. No local Gradle/EIRS commands or physical-device checks were run in this GitHub-connected session. The source/test candidate's prior CI evidence remains distinct from latest handoff-head status.
+- Rollback: revert only focused commits on the relevant feature branch; preserve `main`, historical evidence and PR #7.
+
+**Exact next action:** allow the four exact-head PR #12 jobs above to finish. If successful, proceed to real-phone validation of permission transitions, source refresh invalidation, preview editing/regeneration, queue actions, undo, process recreation and accessibility. If device validation cannot be performed, keep those acceptance criteria explicitly unverified. Investigate the PR #5/#6 base SHA discrepancy before modifying the stacked chain.
