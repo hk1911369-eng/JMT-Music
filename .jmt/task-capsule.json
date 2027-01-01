@@ -48,7 +48,9 @@
     "The persistence callback, ListeningStats.version and localTrackSignalsRevision advance only after successful replacement.",
     "Temporary files are cleaned up after both successful and failed writes.",
     "Existing monthly JSON format and local history read compatibility remain unchanged.",
-    "Focused JVM regression tests cover successful replacement and failed replacement."
+    "Focused JVM regression tests cover successful replacement and failed replacement.",
+    "Unsupported atomic replacement fails closed, preserves the previous bucket and cleans up the temporary file.",
+    "A regression test covers unsupported atomic replacement without advancing the persistence callback."
   ],
   "verification": [
     "python3 scripts/jmt_eirs.py --check",
@@ -61,46 +63,47 @@
   ],
   "recovery_plan": "Revert only this focused task commit on fix/listening-history-atomic-write. Preserve PR #13, PR #12 and main. The previous monthly bucket remains intact if replacement fails.",
   "status": "in_progress",
-  "next_action": "Obtain human review and device-level acceptance for atomic listening-history persistence and Smart Mix invalidation; keep PR #14 draft and unmerged until evidence is available.",
-  "candidate_commit": "db9dc61c1b13247bb59113d2a8b9d4c5a3db8561",
+  "next_action": "Obtain human review and perform physical-device acceptance for atomic listening-history persistence and Smart Mix invalidation; keep PR #14 draft and unmerged.",
+  "candidate_commit": "4de70cff57030dd46d5b7c1750504b9740e02434",
   "verification_evidence": {
-    "exact_candidate_sha": "db9dc61c1b13247bb59113d2a8b9d4c5a3db8561",
+    "exact_candidate_sha": "4de70cff57030dd46d5b7c1750504b9740e02434",
     "eirs": {
-      "run_id": 53144072839,
-      "job_id": 164568166823,
+      "run_id": 53147328759,
+      "job_id": 164578464623,
       "conclusion": "success"
     },
     "android_and_go": {
-      "run_id": 53144072718,
-      "android_job_id": 164568166661,
-      "go_job_id": 164568167033,
+      "run_id": 53147328729,
+      "android_job_id": 164578522229,
+      "go_job_id": 164578522588,
       "conclusion": "success"
     },
     "android_tv": {
-      "run_id": 53144072728,
-      "job_id": 164568166987,
+      "run_id": 53147328754,
+      "job_id": 164578452348,
       "conclusion": "success"
     },
     "artifacts": [
       {
-        "run_id": 53144072718,
-        "artifact_id": 18403798736,
+        "run_id": 53147328729,
+        "artifact_id": 18405705779,
         "name": "bitchord-dev-debug",
-        "size_bytes": 373218899,
-        "sha256": "76c39c63673357c5316da6f16d39c61aaea3e787f2aaa48e86b2bd8e231aa2a4"
+        "size_bytes": 373220932,
+        "sha256": "e72c01abdbc5df8b16dfd503608f6e9024dc6c938c016ca5def505149f14cea6"
       },
       {
-        "run_id": 53144072728,
-        "artifact_id": 18403167845,
+        "run_id": 53147328754,
+        "artifact_id": 18405400957,
         "name": "bitchord-tv-dev-debug",
-        "size_bytes": 101295306,
-        "sha256": "104fbe32172887a1fe4407f36ea106dd02ad1988ed9486a1b6dc15e699dfc4c9"
+        "size_bytes": 101296037,
+        "sha256": "bd721411143586809180d81d1db20e4baf141527025ff5f92361eee2cf4baead"
       }
     ],
     "limitations": [
-      "GitHub artifact digests not independently recomputed from downloaded archives",
+      "Android test-report upload and TV build-report upload were skipped",
+      "Artifact digests are GitHub-reported and were not independently recomputed",
       "No physical-device validation",
-      "Test-report upload steps skipped"
+      "No human review recorded"
     ]
   }
 }
