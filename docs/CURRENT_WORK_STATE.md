@@ -1,19 +1,21 @@
 # Latest authoritative handoff — 2 January 2027
 
-This section supersedes older handoff state below for the active listening-history retry task. Earlier records remain historical.
+This section supersedes older handoff state below for the listening-history retry task. Older records remain historical.
 
 - Canonical repository: `hk1911369-eng/JMT-Music`; default branch: `main` at `7fea3d11b6e76d142ff78ce36fd24034c820cac0`.
-- Active branch: `fix/listening-history-retry-persistence`; source/test candidate: `45c7eb1b1601fe10c6f9055e60f21d7afad86c09`.
-- PR #15: https://github.com/hk1911369-eng/JMT-Music/pull/15 — open, draft, unmerged; stacked on PR #14 at base SHA `1de353ae17ad8b90a45d79a30e2bb40b1d2368cc`.
-- Last exact PR head before this handoff update: `1c1359e61ec4c181ff50ff1eab169e175ad2fcd9`. Recover the current exact head from live PR #15 metadata after this commit.
-- Task: `JMT-MUSIC-LISTENING-HISTORY-RETRY-001`; task capsule: `.jmt/task-capsules/JMT-MUSIC-LISTENING-HISTORY-RETRY-001.json`.
-- Implementation: pending monthly snapshots survive failed writes and are retried on the next flush; newer snapshots supersede older ones; month rollover queues and schedules the retired month; reopening a month uses its pending snapshot; restore waits for background writes and clears queued pre-restore snapshots.
-- New pure JVM state tests cover pending retention, snapshot supersession, restore invalidation and independent months.
-- EIRS lesson index `.jmt/lessons.json` was inspected. Its two lessons concern CI command ordering and GitHub API token scope; neither applies to this persistence defect.
-- Exact-head workflows for `1c1359e61ec4c181ff50ff1eab169e175ad2fcd9`: EIRS run `53184842171` passed. Check run `53184842069`: Go job `164696610262` passed; Android job `164696610590` was still running unit tests at last poll. TV run `53184842051`, job `164696610251`, was still building the TV dev APK. No artifacts were available yet.
-- Limitations: retry snapshots are in process memory; process death before a later successful flush can still lose an unpersisted snapshot. The separate non-transactional/partial-failure behavior inside `importAll` remains unresolved; this change only serializes restore against background writes.
-- No physical-device validation or human review has been performed. No merge, signing, publishing, release, deployment or distribution is authorized.
-- Exact next action: recover the new PR #15 head after this handoff commit, poll EIRS/Android/Go/TV exact-head CI, and record final results without merging.
+- Active branch: `fix/listening-history-retry-persistence`; exact verified PR head: `f922038c7c59f6f21003a417055e7d9f5f6c2461`.
+- PR #15: https://github.com/hk1911369-eng/JMT-Music/pull/15 — open, draft, unmerged; based on PR #14 branch at `1de353ae17ad8b90a45d79a30e2bb40b1d2368cc`.
+- Task: `JMT-MUSIC-LISTENING-HISTORY-RETRY-001`; capsule: `.jmt/task-capsules/JMT-MUSIC-LISTENING-HISTORY-RETRY-001.json`.
+- Implementation: pending monthly snapshots survive failed writes and are retried on a later flush; newer snapshots supersede older ones; month rollover retains the retired month; restore is serialized against background writes and invalidates queued pre-restore snapshots.
+- Focused JVM tests cover pending retention, snapshot supersession, restore invalidation and independent months.
+- EIRS lesson index `.jmt/lessons.json` was inspected. The indexed lessons concern CI command ordering and GitHub API token scope; neither applies to this persistence task.
+- Exact-head CI on `f922038c7c59f6f21003a417055e7d9f5f6c2461`: EIRS run `53185690614`, job `164699318429` — passed. Check run `53185690638`: Android job `164699376862` passed unit tests and dev APK build; Go job `164699376386` passed build, vet and tests. TV run `53185690633`, job `164699373166` — Android TV dev APK build passed.
+- Android artifact: ID `18420232946`, `bitchord-dev-debug`, 373,228,799 bytes, GitHub SHA-256 `42eaaf34e61fd203a7280cdd5abd52b487428bc936c0ef2e2e11a375f0644ba7`.
+- Android TV artifact: ID `18419823460`, `bitchord-tv-dev-debug`, 101,302,442 bytes, GitHub SHA-256 `a6a3bd3e596b2e685a61ed1ea7991208e4ca38097db14fd990af76e74050240c`.
+- Android test-report and TV build-report uploads were skipped. Digests are GitHub-reported and were not independently recomputed.
+- PR #15 has no submitted reviews or unresolved review threads at latest inspection. No physical-device validation or human review has been performed. No merge, signing, publishing, release, deployment or distribution is authorized.
+- Known separate defect: `ListeningStats.importAll` still deletes existing bucket files before writing replacements and swallows per-bucket failures, so a partial restore can leave incomplete history. This was explicitly out of scope for PR #15.
+- Exact next action: trace all backup/restore call sites and synchronization/lifecycle assumptions for `importAll`; create a separate transactional-import task only after its callers and file layout are established. Keep PR #15 draft/unmerged pending review and device validation.
 
 # Latest authoritative handoff — 1 January 2027
 
