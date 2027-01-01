@@ -5,7 +5,7 @@ This section supersedes older atomic-listening-history candidate SHAs, workflow 
 - Canonical repository: `hk1911369-eng/JMT-Music`; default branch: `main`.
 - Active branch: `fix/listening-history-atomic-write`.
 - Verified source/test candidate: `4de70cff57030dd46d5b7c1750504b9740e02434`.
-- Current PR branch head after handoff-only commits: `a58a000ff3e1f0ee98080adbc103df454d92182a`; the intervening commits changed only task capsules and this handoff, not application source. Exact-head workflows for this metadata-only head were not returned; automated source/test evidence below applies to the source/test candidate `4de70cff...`.
+- Current PR branch head: the latest metadata-only handoff commit (query PR #14 for its exact live SHA before continuing); its parent at the last recorded inspection was `6399010319f995c9e922e74fb41c02f6502f04d6`. Handoff commits change only task capsules/documentation, not application source. Exact-head workflows for the metadata-only head were not returned; automated source/test evidence below applies to the source/test candidate `4de70cff...`.
 - PR #14: https://github.com/hk1911369-eng/JMT-Music/pull/14 — open, draft, unmerged; base PR #13 at `c2fa4679fba93a9e6d062b93d6e60cbf7914adda`.
 - Changed application files: `AtomicBucketFile.kt`, `ListeningStats.kt`, `AtomicBucketFileTest.kt`. Handoff updates change only task metadata/documentation, not application source.
 - The atomic writer requires same-directory atomic replacement, never pre-deletes the old bucket, calls the persistence callback only after replacement, and cleans up temporary files. Three regression tests cover successful replacement, simulated replacement failure, and unsupported atomic replacement.
