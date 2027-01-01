@@ -63,6 +63,17 @@
     "Verify EIRS, Android/Go and TV workflows on exact candidate SHA"
   ],
   "recovery_plan": "Revert only the focused retry-coordination commits on fix/listening-history-retry-persistence. Preserve PR #14, PR #13, PR #12 and main. The existing atomic writer remains the fallback behavior.",
-  "status": "in_progress",
-  "next_action": "Implement pending-snapshot state and serialized import/write coordination, add focused JVM tests, then run and inspect exact-head CI."
+  "status": "implemented_pending_verification",
+  "next_action": "Open the draft PR stacked on PR #14; verify EIRS, Android/Go and TV workflows on the exact PR head, then inspect the full diff and record results.",
+  "candidate_commit": "45c7eb1b1601fe10c6f9055e60f21d7afad86c09",
+  "implementation_commits": [
+    "266d1e625e9ea986810515f25d29a0d72b81b288",
+    "b7ed86e1a1ab4dfdb7d5fdc867f5ea53cd6b6125",
+    "6d8ef338a4dd3cb4350610dc3db8bd22af664ad3",
+    "45c7eb1b1601fe10c6f9055e60f21d7afad86c09"
+  ],
+  "limitations": [
+    "Pending retry snapshots are in process memory; process death before a later successful flush can still lose unsaved data.",
+    "The pre-existing importAll partial-write/transactionality defect remains out of scope; this task only serializes import against background writes."
+  ]
 }
