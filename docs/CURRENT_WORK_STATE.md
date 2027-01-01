@@ -3,7 +3,7 @@
 This section supersedes older handoff state below for the listening-history retry task. Older records remain historical.
 
 - Canonical repository: `hk1911369-eng/JMT-Music`; default branch: `main` at `7fea3d11b6e76d142ff78ce36fd24034c820cac0`.
-- Active branch: `fix/listening-history-retry-persistence`; exact verified PR head: `f922038c7c59f6f21003a417055e7d9f5f6c2461`.
+- Active branch: `fix/listening-history-retry-persistence`; source/test candidate `f922038c7c59f6f21003a417055e7d9f5f6c2461` passed all EIRS, Android/Go and Android TV workflows. Current PR head at this handoff is `c22671f5b0fea55a6a36f7894821138053203b02`, three metadata-only commits after that verified source/test candidate; no workflows were returned for the metadata-only head.
 - PR #15: https://github.com/hk1911369-eng/JMT-Music/pull/15 — open, draft, unmerged; based on PR #14 branch at `1de353ae17ad8b90a45d79a30e2bb40b1d2368cc`.
 - Task: `JMT-MUSIC-LISTENING-HISTORY-RETRY-001`; capsule: `.jmt/task-capsules/JMT-MUSIC-LISTENING-HISTORY-RETRY-001.json`.
 - Implementation: pending monthly snapshots survive failed writes and are retried on a later flush; newer snapshots supersede older ones; month rollover retains the retired month; restore is serialized against background writes and invalidates queued pre-restore snapshots.
