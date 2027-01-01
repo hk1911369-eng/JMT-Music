@@ -351,7 +351,7 @@ object ListeningStats {
             dirty = false
             schedulePendingWrites()
         }
-        val loaded = read(key) ?: StoredBucket(month = key)
+        val loaded = pendingWrites.current(key)?.value ?: read(key) ?: StoredBucket(month = key)
         return OpenBucket.of(key, loaded).also {
             open = it
             prune()
