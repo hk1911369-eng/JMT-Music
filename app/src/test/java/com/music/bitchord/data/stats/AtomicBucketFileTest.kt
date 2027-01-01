@@ -16,9 +16,13 @@ class AtomicBucketFileTest {
             val target = File(directory, "2026-12.json").apply { writeText("old bucket") }
             var notifiedAfterInstall = false
 
-            writeTextAtomically(target, "new bucket") {
-                notifiedAfterInstall = target.readText() == "new bucket"
-            }
+            writeTextAtomically(
+                target = target,
+                content = "new bucket",
+                onPersisted = {
+                    notifiedAfterInstall = target.readText() == "new bucket"
+                },
+            )
 
             assertEquals("new bucket", target.readText())
             assertTrue(notifiedAfterInstall)
