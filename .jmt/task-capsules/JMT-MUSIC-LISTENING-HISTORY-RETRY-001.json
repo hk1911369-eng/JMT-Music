@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "task_id": "JMT-MUSIC-LISTENING-HISTORY-RETRY-001",
+  "created_at": "2027-01-02T01:10:00+06:00",
+  "objective": "Retain failed monthly listening-history snapshots for later retry, preserve month-rollover snapshots, and serialize history restore against pending writes so stale snapshots cannot overwrite imported data.",
+  "repository": {
+    "full_name": "hk1911369-eng/JMT-Music",
+    "branch": "fix/listening-history-retry-persistence",
+    "starting_commit": "1de353ae17ad8b90a45d79a30e2bb40b1d2368cc",
+    "stacked_on": "fix/listening-history-atomic-write",
+    "stacked_pr": 14
+  },
+  "scope": {
+    "allowed_paths": [
+      ".jmt/task-capsule.json",
+      ".jmt/task-capsules/JMT-MUSIC-LISTENING-HISTORY-RETRY-001.json",
+      "app/src/main/java/com/music/bitchord/data/stats/ListeningStats.kt",
+      "app/src/main/java/com/music/bitchord/data/stats/PendingBucketWrites.kt",
+      "app/src/main/java/com/music/bitchord/data/stats/Backup.kt",
+      "app/src/test/java/com/music/bitchord/data/stats/PendingBucketWritesTest.kt",
+      "docs/CURRENT_WORK_STATE.md"
+    ],
+    "prohibited_paths": [
+      "app/src/main/java/com/music/bitchord/playback/**",
+      "app/src/main/java/com/music/bitchord/download/**",
+      "app/src/main/java/com/music/bitchord/data/sources/**",
+      "app/src/main/java/com/music/bitchord/auth/**",
+      "shared/**",
+      "sharedUi/**",
+      "tv/**",
+      "wearos/**",
+      "backend/**",
+      "gradle/**",
+      ".github/workflows/**",
+      "local.properties",
+      "keystore.properties",
+      "*.jks",
+      "*.keystore",
+      "production signing, package IDs, providers, network behavior"
+    ]
+  },
+  "risk_level": "medium",
+  "dependencies": [
+    "PR #14 atomic bucket replacement; exact starting SHA 1de353ae17ad8b90a45d79a30e2bb40b1d2368cc"
+  ],
+  "lessons_reviewed": {
+    "index": ".jmt/lessons.json",
+    "result": "The two indexed lessons concern CI command ordering and GitHub API token scope. Neither applies to persistence retry or import/write coordination; no unrelated lesson was applied."
+  },
+  "acceptance_criteria": [
+    "A failed bucket write remains pending instead of silently clearing the only retryable snapshot.",
+    "A later flush retries the newest pending snapshot even when no new listening sample has arrived.",
+    "Month rollover retains the previous month's snapshot until it is persisted.",
+    "A newer snapshot supersedes an older pending snapshot; completion of the older write cannot clear the newer one.",
+    "A restore/import is serialized with bucket writes and invalidates queued pre-import snapshots so they cannot overwrite restored history.",
+    "Existing monthly JSON format and read compatibility remain unchanged.",
+    "Focused JVM tests cover retained failures, supersession and invalidation.",
+    "No automatic unbounded retry loop is introduced; persistent failures remain pending for the next scheduled flush."
+  ],
+  "verification": [
+    "python3 scripts/jmt_eirs.py --check",
+    "python3 scripts/jmt_eirs.py --verify-live",
+    "python3 -m unittest discover -s tests -p 'test_jmt_eirs.py' -v",
+    "./gradlew testDevDebugUnitTest",
+    "./gradlew assembleDevDebug",
+    "Inspect complete diff and exact candidate SHA",
+    "Verify EIRS, Android/Go and TV workflows on exact candidate SHA"
+  ],
+  "recovery_plan": "Revert only the focused retry-coordination commits on fix/listening-history-retry-persistence. Preserve PR #14, PR #13, PR #12 and main. The existing atomic writer remains the fallback behavior.",
+  "status": "in_progress",
+  "next_action": "Implement pending-snapshot state and serialized import/write coordination, add focused JVM tests, then run and inspect exact-head CI."
+}
