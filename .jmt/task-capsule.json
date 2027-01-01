@@ -1,22 +1,22 @@
 {
   "version": 1,
-  "task_id": "JMT-MUSIC-LISTENING-HISTORY-ATOMIC-WRITE-001",
-  "created_at": "2026-12-31T02:00:00+06:00",
-  "objective": "Prevent a failed listening-history bucket replacement from deleting the previous persisted bucket or advancing persistence revisions.",
+  "task_id": "JMT-MUSIC-LISTENING-HISTORY-RETRY-001",
+  "created_at": "2027-01-02T01:10:00+06:00",
+  "objective": "Retain failed monthly listening-history snapshots for later retry, preserve month-rollover snapshots, and serialize history restore against pending writes so stale snapshots cannot overwrite imported data.",
   "repository": {
     "full_name": "hk1911369-eng/JMT-Music",
-    "branch": "fix/listening-history-atomic-write",
-    "starting_commit": "c2fa4679fba93a9e6d062b93d6e60cbf7914adda",
-    "stacked_on": "fix/smart-mix-live-history-invalidation",
-    "stacked_pr": 13
+    "branch": "fix/listening-history-retry-persistence",
+    "starting_commit": "1de353ae17ad8b90a45d79a30e2bb40b1d2368cc",
+    "stacked_on": "fix/listening-history-atomic-write",
+    "stacked_pr": 14
   },
   "scope": {
     "allowed_paths": [
       ".jmt/task-capsule.json",
-      ".jmt/task-capsules/JMT-MUSIC-LISTENING-HISTORY-ATOMIC-WRITE-001.json",
+      ".jmt/task-capsules/JMT-MUSIC-LISTENING-HISTORY-RETRY-001.json",
       "app/src/main/java/com/music/bitchord/data/stats/ListeningStats.kt",
-      "app/src/main/java/com/music/bitchord/data/stats/AtomicBucketFile.kt",
-      "app/src/test/java/com/music/bitchord/data/stats/AtomicBucketFileTest.kt",
+      "app/src/main/java/com/music/bitchord/data/stats/PendingBucketWrites.kt",
+      "app/src/test/java/com/music/bitchord/data/stats/PendingBucketWritesTest.kt",
       "docs/CURRENT_WORK_STATE.md"
     ],
     "prohibited_paths": [
@@ -40,17 +40,17 @@
   },
   "risk_level": "medium",
   "dependencies": [
-    "PR #13 live local-history revision; exact base SHA c2fa4679fba93a9e6d062b93d6e60cbf7914adda"
+    "PR #14 atomic bucket replacement; exact starting SHA 1de353ae17ad8b90a45d79a30e2bb40b1d2368cc"
   ],
   "acceptance_criteria": [
-    "A successful listening bucket replacement installs the new complete contents without deleting the previous file first.",
-    "A failed replacement leaves the previous persisted bucket intact.",
-    "The persistence callback, ListeningStats.version and localTrackSignalsRevision advance only after successful replacement.",
-    "Temporary files are cleaned up after both successful and failed writes.",
-    "Existing monthly JSON format and local history read compatibility remain unchanged.",
-    "Focused JVM regression tests cover successful replacement and failed replacement.",
-    "Unsupported atomic replacement fails closed, preserves the previous bucket and cleans up the temporary file.",
-    "A regression test covers unsupported atomic replacement without advancing the persistence callback."
+    "A failed bucket write remains pending instead of silently clearing the only retryable snapshot.",
+    "A later flush retries the newest pending snapshot even when no new listening sample has arrived.",
+    "Month rollover retains the previous month's snapshot until it is persisted.",
+    "A newer snapshot supersedes an older pending snapshot; completion of the older write cannot clear the newer one.",
+    "A restore/import is serialized with bucket writes and invalidates queued pre-import snapshots so they cannot overwrite restored history.",
+    "Existing monthly JSON format and read compatibility remain unchanged.",
+    "Focused JVM tests cover retained failures, supersession and invalidation.",
+    "No automatic unbounded retry loop is introduced; persistent failures remain pending for the next scheduled flush."
   ],
   "verification": [
     "python3 scripts/jmt_eirs.py --check",
@@ -58,52 +58,61 @@
     "python3 -m unittest discover -s tests -p 'test_jmt_eirs.py' -v",
     "./gradlew testDevDebugUnitTest",
     "./gradlew assembleDevDebug",
-    "Android TV and Go checks if affected",
-    "Inspect full diff and exact candidate SHA"
+    "Inspect complete diff and exact candidate SHA",
+    "Verify EIRS, Android/Go and TV workflows on exact candidate SHA"
   ],
-  "recovery_plan": "Revert only this focused task commit on fix/listening-history-atomic-write. Preserve PR #13, PR #12 and main. The previous monthly bucket remains intact if replacement fails.",
-  "status": "in_progress",
-  "next_action": "Obtain human review and perform physical-device acceptance for atomic listening-history persistence and Smart Mix invalidation; keep PR #14 draft and unmerged.",
-  "candidate_commit": "4de70cff57030dd46d5b7c1750504b9740e02434",
+  "recovery_plan": "Revert only the focused retry-coordination commits on fix/listening-history-retry-persistence. Preserve PR #14, PR #13, PR #12 and main. The existing atomic writer remains the fallback behavior.",
+  "status": "ci_verified_pending_human_device_review",
+  "next_action": "Trace all backup/restore call sites for ListeningStats.importAll, then design a separate transactional-import task with crash-safe rollback and regression coverage. Keep PR #15 draft and unmerged pending human review and device validation.",
+  "candidate_commit": "f922038c7c59f6f21003a417055e7d9f5f6c2461",
+  "implementation_commits": [
+    "266d1e625e9ea986810515f25d29a0d72b81b288",
+    "b7ed86e1a1ab4dfdb7d5fdc867f5ea53cd6b6125",
+    "6d8ef338a4dd3cb4350610dc3db8bd22af664ad3",
+    "45c7eb1b1601fe10c6f9055e60f21d7afad86c09"
+  ],
+  "limitations": [
+    "Pending retry snapshots are in process memory; process death before a later successful flush can still lose unsaved data.",
+    "The pre-existing importAll partial-write/transactionality defect remains out of scope; this task only serializes import against background writes."
+  ],
   "verification_evidence": {
-    "exact_candidate_sha": "4de70cff57030dd46d5b7c1750504b9740e02434",
+    "exact_candidate_sha": "f922038c7c59f6f21003a417055e7d9f5f6c2461",
     "eirs": {
-      "run_id": 53147328759,
-      "job_id": 164578464623,
+      "run_id": 53185690614,
+      "job_id": 164699318429,
       "conclusion": "success"
     },
     "android_and_go": {
-      "run_id": 53147328729,
-      "android_job_id": 164578522229,
-      "go_job_id": 164578522588,
+      "run_id": 53185690638,
+      "android_job_id": 164699376862,
+      "go_job_id": 164699376386,
       "conclusion": "success"
     },
     "android_tv": {
-      "run_id": 53147328754,
-      "job_id": 164578452348,
+      "run_id": 53185690633,
+      "job_id": 164699373166,
       "conclusion": "success"
     },
     "artifacts": [
       {
-        "run_id": 53147328729,
-        "artifact_id": 18405705779,
+        "run_id": 53185690638,
+        "artifact_id": 18420232946,
         "name": "bitchord-dev-debug",
-        "size_bytes": 373220932,
-        "sha256": "e72c01abdbc5df8b16dfd503608f6e9024dc6c938c016ca5def505149f14cea6"
+        "size_bytes": 373228799,
+        "sha256": "42eaaf34e61fd203a7280cdd5abd52b487428bc936c0ef2e2e11a375f0644ba7"
       },
       {
-        "run_id": 53147328754,
-        "artifact_id": 18405400957,
+        "run_id": 53185690633,
+        "artifact_id": 18419823460,
         "name": "bitchord-tv-dev-debug",
-        "size_bytes": 101296037,
-        "sha256": "bd721411143586809180d81d1db20e4baf141527025ff5f92361eee2cf4baead"
+        "size_bytes": 101302442,
+        "sha256": "a6a3bd3e596b2e685a61ed1ea7991208e4ca38097db14fd990af76e74050240c"
       }
     ],
     "limitations": [
-      "Android test-report upload and TV build-report upload were skipped",
-      "Artifact digests are GitHub-reported and were not independently recomputed",
-      "No physical-device validation",
-      "No human review recorded"
+      "Android test-report upload and TV build-report upload were skipped.",
+      "Artifact digests are GitHub-reported and were not independently recomputed.",
+      "No physical-device validation or human review."
     ]
   }
 }
