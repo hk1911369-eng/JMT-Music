@@ -1,6 +1,6 @@
 # JMT Music — Current Work State
 
-Last refreshed: 31 December 2026 (Asia/Dhaka)
+Last refreshed: 1 January 2027 (Asia/Dhaka)
 Canonical repository: https://github.com/hk1911369-eng/JMT-Music
 Former repository name: hk1911369-eng/BitChord
 Upstream: kushagrasinghx/BitChord
@@ -128,6 +128,17 @@ Source inspection found a destructive fallback in `ListeningStats.write()`: afte
 
 The focused repair delegates replacement to a same-directory temporary-file helper, prefers an atomic filesystem move, and never pre-deletes the destination. Persistence version/revision callbacks run only after the move succeeds. Regression tests cover successful replacement and a simulated replacement failure that must preserve the previous file and suppress the callback. Monthly JSON format remains unchanged.
 
-Candidate status: source and tests prepared on this branch; no local Gradle execution is available in this session. Exact-head GitHub Actions results are pending and must be inspected before claiming verification. This task is stacked on PR #13 → PR #12; no merge, signing, release, deployment or distribution is authorized.
+Candidate: `db9dc61c1b13247bb59113d2a8b9d4c5a3db8561` on `fix/listening-history-atomic-write`; PR #14 — https://github.com/hk1911369-eng/JMT-Music/pull/14 (open, draft, unmerged). PR base SHA: `c2fa4679fba93a9e6d062b93d6e60cbf7914adda` (PR #13).
 
-Exact next action: inspect the complete branch diff, open a draft PR against `fix/smart-mix-live-history-invalidation`, then verify EIRS, Android, Go and TV workflows on the exact PR head. If CI remains queued, preserve the branch head and report the scheduling delay without guessing its cause.
+Exact-head automated verification completed successfully on 1 January 2027:
+- EIRS workflow run `53144072839`, job `164568166823` — success. Task capsule/evidence/lesson validation, EIRS tests and live GitHub evidence-reference verification all completed successfully.
+- Check workflow run `53144072718`: Android job `164568166661` — unit tests and dev APK build passed; Go job `164568167033` — `go build ./...`, `go vet ./...` and `go test ./...` passed.
+- TV workflow run `53144072728`, job `164568166987` — TV dev APK build passed.
+- Android artifact `18403798736` (`bitchord-dev-debug`), 373,218,899 bytes, SHA-256 `76c39c63673357c5316da6f16d39c61aaea3e787f2aaa48e86b2bd8e231aa2a4`.
+- TV artifact `18403167845` (`bitchord-tv-dev-debug`), 101,295,306 bytes, SHA-256 `104fbe32172887a1fe4407f36ea106dd02ad1988ed9486a1b6dc15e699dfc4c9`.
+- Test-report upload steps were skipped in both Android and TV jobs; this is recorded, not treated as a test failure. No artifact checksums were independently recomputed from downloaded archives; the values above are GitHub's artifact digests.
+- The PR diff contains the focused capsule/task-capsule updates, atomic file helper, ListeningStats integration, focused tests and handoff. The trailing-lambda compile defect was corrected with explicit named arguments and the corrected test file was read back from GitHub.
+
+These results verify automated CI on the exact candidate SHA only. They do not establish physical-device behavior, data durability under device-specific filesystem failures, listening quality, or full release readiness. No physical-device test has been performed. No merge, signing, release, deployment or distribution is authorized.
+
+Exact next action: inspect PR #14 reviews and unresolved review threads, then obtain human review and perform the documented device-level acceptance for local-history persistence and Smart Mix invalidation. Keep PR #14 draft/unmerged until review and device evidence are available.
