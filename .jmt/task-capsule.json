@@ -16,7 +16,6 @@
       ".jmt/task-capsules/JMT-MUSIC-LISTENING-HISTORY-RETRY-001.json",
       "app/src/main/java/com/music/bitchord/data/stats/ListeningStats.kt",
       "app/src/main/java/com/music/bitchord/data/stats/PendingBucketWrites.kt",
-      "app/src/main/java/com/music/bitchord/data/stats/Backup.kt",
       "app/src/test/java/com/music/bitchord/data/stats/PendingBucketWritesTest.kt",
       "docs/CURRENT_WORK_STATE.md"
     ],
@@ -63,8 +62,8 @@
     "Verify EIRS, Android/Go and TV workflows on exact candidate SHA"
   ],
   "recovery_plan": "Revert only the focused retry-coordination commits on fix/listening-history-retry-persistence. Preserve PR #14, PR #13, PR #12 and main. The existing atomic writer remains the fallback behavior.",
-  "status": "implemented_pending_verification",
-  "next_action": "Open the draft PR stacked on PR #14; verify EIRS, Android/Go and TV workflows on the exact PR head, then inspect the full diff and record results.",
+  "status": "verification_pending",
+  "next_action": "Poll EIRS, Android/Go and Android TV workflows on the live PR #15 head; inspect their job conclusions and artifacts, then update the durable handoff.",
   "candidate_commit": "45c7eb1b1601fe10c6f9055e60f21d7afad86c09",
   "implementation_commits": [
     "266d1e625e9ea986810515f25d29a0d72b81b288",
