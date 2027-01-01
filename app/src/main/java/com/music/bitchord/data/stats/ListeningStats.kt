@@ -305,10 +305,14 @@ object ListeningStats {
         runCatching {
             val file = File(directory, "$key.json")
             val encoded = json.encodeToString(StoredBucket.serializer(), snapshot)
-            writeTextAtomically(file, encoded) {
-                version++
-                localSignalsRevision.advance()
-            }
+            writeTextAtomically(
+                target = file,
+                content = encoded,
+                onPersisted = {
+                    version++
+                    localSignalsRevision.advance()
+                },
+            )
         }.onFailure { Log.w(TAG, "Could not write listening bucket $key", it) }
     }
 
