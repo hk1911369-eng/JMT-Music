@@ -1,3 +1,22 @@
+# Latest authoritative handoff — 1 January 2027
+
+This section supersedes older atomic-listening-history candidate SHAs, workflow IDs, artifact digests and next actions later in this file. Older sections remain as historical records and must not be read as the current PR #14 state.
+
+- Canonical repository: `hk1911369-eng/JMT-Music`; default branch: `main`.
+- Active branch: `fix/listening-history-atomic-write`.
+- Verified source/test candidate: `4de70cff57030dd46d5b7c1750504b9740e02434`.
+- PR #14: https://github.com/hk1911369-eng/JMT-Music/pull/14 — open, draft, unmerged; base PR #13 at `c2fa4679fba93a9e6d062b93d6e60cbf7914adda`.
+- Changed application files: `AtomicBucketFile.kt`, `ListeningStats.kt`, `AtomicBucketFileTest.kt`. Handoff updates change only task metadata/documentation, not application source.
+- The atomic writer requires same-directory atomic replacement, never pre-deletes the old bucket, calls the persistence callback only after replacement, and cleans up temporary files. Three regression tests cover successful replacement, simulated replacement failure, and unsupported atomic replacement.
+- EIRS: run `53147328759`, job `164578464623` — passed capsule/evidence/lesson validation, EIRS tests and live evidence-reference verification.
+- Android + Go: run `53147328729`; Android job `164578522229` — unit tests and dev APK build passed; Go job `164578522588` — `go build ./...`, `go vet ./...`, `go test ./...` passed.
+- Android TV: run `53147328754`, job `164578452348` — dev APK build and upload passed.
+- Android artifact: ID `18405705779`, `bitchord-dev-debug`, 373,220,932 bytes, GitHub SHA-256 `e72c01abdbc5df8b16dfd503608f6e9024dc6c938c016ca5def505149f14cea6`.
+- Android TV artifact: ID `18405400957`, `bitchord-tv-dev-debug`, 101,296,037 bytes, GitHub SHA-256 `bd721411143586809180d81d1db20e4baf141527025ff5f92361eee2cf4baead`.
+- Android test-report upload and TV build-report upload were skipped. Artifact digests are GitHub-reported, not independently recomputed.
+- PR #14 has no submitted reviews or unresolved review threads at latest inspection. No physical-device validation has been performed. No merge, signing, publishing, release, deployment or distribution is authorized.
+- Exact next action: obtain human review, then perform device-level validation of persistence failure behavior and the dependent Smart Mix invalidation flow. Keep PR #14 draft/unmerged until review and device evidence are recorded.
+
 # JMT Music — Current Work State
 
 Last refreshed: 1 January 2027 (Asia/Dhaka)
