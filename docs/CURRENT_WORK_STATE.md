@@ -1,26 +1,19 @@
 # Latest authoritative handoff — 2 January 2027
 
-This section supersedes earlier handoff state below for the active listening-history retry task. Earlier records remain historical.
+This section supersedes older handoff state below for the active listening-history retry task. Earlier records remain historical.
 
 - Canonical repository: `hk1911369-eng/JMT-Music`; default branch: `main` at `7fea3d11b6e76d142ff78ce36fd24034c820cac0`.
-- Active branch: `fix/listening-history-retry-persistence`.
-- Current branch head: `45c7eb1b1601fe10c6f9055e60f21d7afad86c09`.
-- Base: PR #14 branch `fix/listening-history-atomic-write` at `1de353ae17ad8b90a45d79a30e2bb40b1d2368cc`.
+- Active branch: `fix/listening-history-retry-persistence`; source/test candidate: `45c7eb1b1601fe10c6f9055e60f21d7afad86c09`.
+- PR #15: https://github.com/hk1911369-eng/JMT-Music/pull/15 — open, draft, unmerged; stacked on PR #14 at base SHA `1de353ae17ad8b90a45d79a30e2bb40b1d2368cc`.
+- Last exact PR head before this handoff update: `1c1359e61ec4c181ff50ff1eab169e175ad2fcd9`. Recover the current exact head from live PR #15 metadata after this commit.
 - Task: `JMT-MUSIC-LISTENING-HISTORY-RETRY-001`; task capsule: `.jmt/task-capsules/JMT-MUSIC-LISTENING-HISTORY-RETRY-001.json`.
-- PR: not yet created.
-- Changes on this branch:
-  - `ListeningStats` retains pending monthly snapshots after a failed atomic write and schedules them again on the next flush.
-  - New snapshots supersede older pending snapshots; an older completion cannot clear a newer snapshot.
-  - Month rollover queues the retired month's snapshot and schedules its write.
-  - Reopening a month reuses its pending snapshot rather than loading stale disk contents.
-  - History restore is serialized with writes and clears queued pre-restore snapshots, preventing a delayed old write from overwriting restored data.
-  - Added pure JVM state tests for retained snapshots, supersession, restore invalidation and independent months.
+- Implementation: pending monthly snapshots survive failed writes and are retried on the next flush; newer snapshots supersede older ones; month rollover queues and schedules the retired month; reopening a month uses its pending snapshot; restore waits for background writes and clears queued pre-restore snapshots.
+- New pure JVM state tests cover pending retention, snapshot supersession, restore invalidation and independent months.
 - EIRS lesson index `.jmt/lessons.json` was inspected. Its two lessons concern CI command ordering and GitHub API token scope; neither applies to this persistence defect.
-- No local test execution is claimed. Exact-head CI for this branch is pending.
-- PR #14 remains open, draft and unmerged. Its exact head `1de353ae17ad8b90a45d79a30e2bb40b1d2368cc` has completed-success workflows: EIRS run `53150264773`, Check run `53150264777` (Android job `164587745697`, Go job `164587745388`), and TV run `53150264772` (job `164587737788`). Android and TV artifact IDs: `18405389848` and `18406806568`; GitHub-reported SHA-256 values are `7a7ad93764a6838c15b42552149898fdbf7dc3418c518dbfee5cc2f3b07189b5` and `bc6f2620b5effe3e248f36653fbc0ece2cd828e064a8e1e917e9b0739128798e`. Report-upload steps were skipped; digests were not independently recomputed.
-- Limitations: retry snapshots are in process memory. A process death before a later successful flush can still lose an unpersisted snapshot; this task does not claim crash-proof retry durability. The separate defect where `importAll` deletes existing buckets before attempting all replacement writes remains unresolved; this change only serializes restore against background writes.
+- Exact-head workflows for `1c1359e61ec4c181ff50ff1eab169e175ad2fcd9`: EIRS run `53184842171` passed. Check run `53184842069`: Go job `164696610262` passed; Android job `164696610590` was still running unit tests at last poll. TV run `53184842051`, job `164696610251`, was still building the TV dev APK. No artifacts were available yet.
+- Limitations: retry snapshots are in process memory; process death before a later successful flush can still lose an unpersisted snapshot. The separate non-transactional/partial-failure behavior inside `importAll` remains unresolved; this change only serializes restore against background writes.
 - No physical-device validation or human review has been performed. No merge, signing, publishing, release, deployment or distribution is authorized.
-- Exact next action: open a draft PR stacked on PR #14, then verify EIRS, Android/Go and TV checks on that exact PR head and inspect all changed-file patches.
+- Exact next action: recover the new PR #15 head after this handoff commit, poll EIRS/Android/Go/TV exact-head CI, and record final results without merging.
 
 # Latest authoritative handoff — 1 January 2027
 
