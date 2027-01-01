@@ -61,5 +61,46 @@
   ],
   "recovery_plan": "Revert only this focused task commit on fix/listening-history-atomic-write. Preserve PR #13, PR #12 and main. The previous monthly bucket remains intact if replacement fails.",
   "status": "in_progress",
-  "next_action": "Run exact-head EIRS, Android unit tests/dev APK, Go and TV CI; inspect test results and artifacts before any merge decision."
+  "next_action": "Obtain human review and device-level acceptance for atomic listening-history persistence and Smart Mix invalidation; keep PR #14 draft and unmerged until evidence is available.",
+  "candidate_commit": "db9dc61c1b13247bb59113d2a8b9d4c5a3db8561",
+  "verification_evidence": {
+    "exact_candidate_sha": "db9dc61c1b13247bb59113d2a8b9d4c5a3db8561",
+    "eirs": {
+      "run_id": 53144072839,
+      "job_id": 164568166823,
+      "conclusion": "success"
+    },
+    "android_and_go": {
+      "run_id": 53144072718,
+      "android_job_id": 164568166661,
+      "go_job_id": 164568167033,
+      "conclusion": "success"
+    },
+    "android_tv": {
+      "run_id": 53144072728,
+      "job_id": 164568166987,
+      "conclusion": "success"
+    },
+    "artifacts": [
+      {
+        "run_id": 53144072718,
+        "artifact_id": 18403798736,
+        "name": "bitchord-dev-debug",
+        "size_bytes": 373218899,
+        "sha256": "76c39c63673357c5316da6f16d39c61aaea3e787f2aaa48e86b2bd8e231aa2a4"
+      },
+      {
+        "run_id": 53144072728,
+        "artifact_id": 18403167845,
+        "name": "bitchord-tv-dev-debug",
+        "size_bytes": 101295306,
+        "sha256": "104fbe32172887a1fe4407f36ea106dd02ad1988ed9486a1b6dc15e699dfc4c9"
+      }
+    ],
+    "limitations": [
+      "GitHub artifact digests not independently recomputed from downloaded archives",
+      "No physical-device validation",
+      "Test-report upload steps skipped"
+    ]
+  }
 }
