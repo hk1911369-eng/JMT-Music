@@ -62,9 +62,9 @@
     "Verify EIRS, Android/Go and TV workflows on exact candidate SHA"
   ],
   "recovery_plan": "Revert only the focused retry-coordination commits on fix/listening-history-retry-persistence. Preserve PR #14, PR #13, PR #12 and main. The existing atomic writer remains the fallback behavior.",
-  "status": "verification_pending",
-  "next_action": "Poll EIRS, Android/Go and Android TV workflows on the live PR #15 head; inspect their job conclusions and artifacts, then update the durable handoff.",
-  "candidate_commit": "45c7eb1b1601fe10c6f9055e60f21d7afad86c09",
+  "status": "ci_verified_pending_human_device_review",
+  "next_action": "Trace all backup/restore call sites for ListeningStats.importAll, then design a separate transactional-import task with crash-safe rollback and regression coverage. Keep PR #15 draft and unmerged pending human review and device validation.",
+  "candidate_commit": "f922038c7c59f6f21003a417055e7d9f5f6c2461",
   "implementation_commits": [
     "266d1e625e9ea986810515f25d29a0d72b81b288",
     "b7ed86e1a1ab4dfdb7d5fdc867f5ea53cd6b6125",
@@ -74,5 +74,45 @@
   "limitations": [
     "Pending retry snapshots are in process memory; process death before a later successful flush can still lose unsaved data.",
     "The pre-existing importAll partial-write/transactionality defect remains out of scope; this task only serializes import against background writes."
-  ]
+  ],
+  "verification_evidence": {
+    "exact_candidate_sha": "f922038c7c59f6f21003a417055e7d9f5f6c2461",
+    "eirs": {
+      "run_id": 53185690614,
+      "job_id": 164699318429,
+      "conclusion": "success"
+    },
+    "android_and_go": {
+      "run_id": 53185690638,
+      "android_job_id": 164699376862,
+      "go_job_id": 164699376386,
+      "conclusion": "success"
+    },
+    "android_tv": {
+      "run_id": 53185690633,
+      "job_id": 164699373166,
+      "conclusion": "success"
+    },
+    "artifacts": [
+      {
+        "run_id": 53185690638,
+        "artifact_id": 18420232946,
+        "name": "bitchord-dev-debug",
+        "size_bytes": 373228799,
+        "sha256": "42eaaf34e61fd203a7280cdd5abd52b487428bc936c0ef2e2e11a375f0644ba7"
+      },
+      {
+        "run_id": 53185690633,
+        "artifact_id": 18419823460,
+        "name": "bitchord-tv-dev-debug",
+        "size_bytes": 101302442,
+        "sha256": "a6a3bd3e596b2e685a61ed1ea7991208e4ca38097db14fd990af76e74050240c"
+      }
+    ],
+    "limitations": [
+      "Android test-report upload and TV build-report upload were skipped.",
+      "Artifact digests are GitHub-reported and were not independently recomputed.",
+      "No physical-device validation or human review."
+    ]
+  }
 }
