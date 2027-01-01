@@ -1,6 +1,26 @@
+# Latest authoritative handoff — 1 January 2027
+
+This section supersedes older atomic-listening-history candidate SHAs, workflow IDs, artifact digests and next actions later in this file. Older sections remain as historical records and must not be read as the current PR #14 state.
+
+- Canonical repository: `hk1911369-eng/JMT-Music`; default branch: `main`.
+- Active branch: `fix/listening-history-atomic-write`.
+- Verified source/test candidate: `4de70cff57030dd46d5b7c1750504b9740e02434`.
+- Current PR branch head: the latest metadata-only handoff commit (query PR #14 for its exact live SHA before continuing); its parent at the last recorded inspection was `6399010319f995c9e922e74fb41c02f6502f04d6`. Handoff commits change only task capsules/documentation, not application source. Exact-head workflows for the metadata-only head were not returned; automated source/test evidence below applies to the source/test candidate `4de70cff...`.
+- PR #14: https://github.com/hk1911369-eng/JMT-Music/pull/14 — open, draft, unmerged; base PR #13 at `c2fa4679fba93a9e6d062b93d6e60cbf7914adda`.
+- Changed application files: `AtomicBucketFile.kt`, `ListeningStats.kt`, `AtomicBucketFileTest.kt`. Handoff updates change only task metadata/documentation, not application source.
+- The atomic writer requires same-directory atomic replacement, never pre-deletes the old bucket, calls the persistence callback only after replacement, and cleans up temporary files. Three regression tests cover successful replacement, simulated replacement failure, and unsupported atomic replacement.
+- EIRS: run `53147328759`, job `164578464623` — passed capsule/evidence/lesson validation, EIRS tests and live evidence-reference verification.
+- Android + Go: run `53147328729`; Android job `164578522229` — unit tests and dev APK build passed; Go job `164578522588` — `go build ./...`, `go vet ./...`, `go test ./...` passed.
+- Android TV: run `53147328754`, job `164578452348` — dev APK build and upload passed.
+- Android artifact: ID `18405705779`, `bitchord-dev-debug`, 373,220,932 bytes, GitHub SHA-256 `e72c01abdbc5df8b16dfd503608f6e9024dc6c938c016ca5def505149f14cea6`.
+- Android TV artifact: ID `18405400957`, `bitchord-tv-dev-debug`, 101,296,037 bytes, GitHub SHA-256 `bd721411143586809180d81d1db20e4baf141527025ff5f92361eee2cf4baead`.
+- Android test-report upload and TV build-report upload were skipped. Artifact digests are GitHub-reported, not independently recomputed.
+- PR #14 has no submitted reviews or unresolved review threads at latest inspection. No physical-device validation has been performed. No merge, signing, publishing, release, deployment or distribution is authorized.
+- Exact next action: obtain human review, then perform device-level validation of persistence failure behavior and the dependent Smart Mix invalidation flow. Keep PR #14 draft/unmerged until review and device evidence are recorded.
+
 # JMT Music — Current Work State
 
-Last refreshed: 31 December 2026 (Asia/Dhaka)
+Last refreshed: 1 January 2027 (Asia/Dhaka)
 Canonical repository: https://github.com/hk1911369-eng/JMT-Music
 Former repository name: hk1911369-eng/BitChord
 Upstream: kushagrasinghx/BitChord
@@ -116,3 +136,31 @@ Earlier docs-only PR #12 runs on `ea8cc23e39186bfcb4a394d625fdcca772aa92ee` (EIR
 The last source-changing candidate remains `5bb92840b1ef99c2af203858cb3d23f5215f283a`, with the successful EIRS, Android/Go and TV CI evidence and artifact checksums recorded above. That evidence does not verify subsequent documentation-only heads. No physical-device or listening validation has been performed. PR #12 remains open/draft/unmerged. No merge, signing, release, publishing, deployment or distribution is authorized.
 
 Exact next action: read the live PR #12 head SHA, list workflow runs for that exact SHA, and inspect runner assignment, job conclusions and artifacts. Do not push another PR-head commit while those runs are pending. If the queue remains blocked, report the observable GitHub Actions scheduling delay without guessing its root cause. After CI settles, record the exact outcome in the handoff without another unnecessary commit. Then pursue real-phone Smart Mix acceptance: permission transitions, source refresh invalidation, preview editing/regeneration, Add to Queue, Play Next, Play Mix, undo after intervening queue edits, process recreation, accessibility and actual listening. Keep PR #12 draft/unmerged until evidence and review support the next decision.
+
+
+## Active follow-up — atomic listening-history persistence
+
+Task: `JMT-MUSIC-LISTENING-HISTORY-ATOMIC-WRITE-001`
+Branch: `fix/listening-history-atomic-write`
+Base: PR #13 at `c2fa4679fba93a9e6d062b93d6e60cbf7914adda`
+
+Source inspection found a destructive fallback in `ListeningStats.write()`: after the first rename failed, it deleted the existing monthly JSON file before retrying the replacement. If the second rename also failed, the prior history was lost; the code nevertheless incremented the data version and local Smart Mix history revision. The EIRS lesson index was reviewed; its two verified lessons concern CI command ordering and GitHub API token scope, neither applies to this filesystem failure. No unrelated lesson was applied.
+
+The focused repair delegates replacement to a same-directory temporary-file helper, prefers an atomic filesystem move, and never pre-deletes the destination. Persistence version/revision callbacks run only after the move succeeds. Regression tests cover successful replacement and a simulated replacement failure that must preserve the previous file and suppress the callback. Monthly JSON format remains unchanged.
+
+Candidate: `db9dc61c1b13247bb59113d2a8b9d4c5a3db8561` on `fix/listening-history-atomic-write`; PR #14 — https://github.com/hk1911369-eng/JMT-Music/pull/14 (open, draft, unmerged). PR base SHA: `c2fa4679fba93a9e6d062b93d6e60cbf7914adda` (PR #13).
+
+Exact-head automated verification completed successfully on 1 January 2027:
+- EIRS workflow run `53144072839`, job `164568166823` — success. Task capsule/evidence/lesson validation, EIRS tests and live GitHub evidence-reference verification all completed successfully.
+- Check workflow run `53144072718`: Android job `164568166661` — unit tests and dev APK build passed; Go job `164568167033` — `go build ./...`, `go vet ./...` and `go test ./...` passed.
+- TV workflow run `53144072728`, job `164568166987` — TV dev APK build passed.
+- Android artifact `18403798736` (`bitchord-dev-debug`), 373,218,899 bytes, SHA-256 `76c39c63673357c5316da6f16d39c61aaea3e787f2aaa48e86b2bd8e231aa2a4`.
+- TV artifact `18403167845` (`bitchord-tv-dev-debug`), 101,295,306 bytes, SHA-256 `104fbe32172887a1fe4407f36ea106dd02ad1988ed9486a1b6dc15e699dfc4c9`.
+- Test-report upload steps were skipped in both Android and TV jobs; this is recorded, not treated as a test failure. No artifact checksums were independently recomputed from downloaded archives; the values above are GitHub's artifact digests.
+- The PR diff contains the focused capsule/task-capsule updates, atomic file helper, ListeningStats integration, focused tests and handoff. The trailing-lambda compile defect was corrected with explicit named arguments and the corrected test file was read back from GitHub.
+
+These results verify automated CI on the exact candidate SHA only. They do not establish physical-device behavior, data durability under device-specific filesystem failures, listening quality, or full release readiness. No physical-device test has been performed. No merge, signing, release, deployment or distribution is authorized.
+
+Exact next action: inspect PR #14 reviews and unresolved review threads, then obtain human review and perform the documented device-level acceptance for local-history persistence and Smart Mix invalidation. Keep PR #14 draft/unmerged until review and device evidence are available.
+
+Handoff metadata update: the branch head advanced after the verified source candidate to `d56350aa5fcfd8f56662a0795584004cde40f199` with a capsule-only commit recording the exact-head evidence above. The source/test candidate remains `db9dc61c1b13247bb59113d2a8b9d4c5a3db8561`; no application source changed in the capsule-only commit. No workflow run was returned for the capsule-only head, so the recorded CI evidence applies to the source/test candidate, not to a newly re-executed workflow on the metadata commit. PR #14 currently points to the capsule-only head and remains open/draft/unmerged.

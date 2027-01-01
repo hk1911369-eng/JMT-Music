@@ -1,22 +1,22 @@
 {
   "version": 1,
-  "task_id": "JMT-MUSIC-SMART-MIX-LIVE-HISTORY-001",
-  "created_at": "2026-12-31T01:30:00+06:00",
-  "objective": "Invalidate a Local Smart Mix preview when this device's listening history changes while the sheet remains open, not only when the local-library page state is refreshed.",
+  "task_id": "JMT-MUSIC-LISTENING-HISTORY-ATOMIC-WRITE-001",
+  "created_at": "2026-12-31T02:00:00+06:00",
+  "objective": "Prevent a failed listening-history bucket replacement from deleting the previous persisted bucket or advancing persistence revisions.",
   "repository": {
     "full_name": "hk1911369-eng/JMT-Music",
-    "branch": "fix/smart-mix-live-history-invalidation",
-    "starting_commit": "50160db92e16f946a572de2375b9f9facae362b5",
-    "stacked_on": "fix/smart-mix-stale-preview",
-    "stacked_pr": 12
+    "branch": "fix/listening-history-atomic-write",
+    "starting_commit": "c2fa4679fba93a9e6d062b93d6e60cbf7914adda",
+    "stacked_on": "fix/smart-mix-live-history-invalidation",
+    "stacked_pr": 13
   },
   "scope": {
     "allowed_paths": [
       ".jmt/task-capsule.json",
-      ".jmt/task-capsules/JMT-MUSIC-SMART-MIX-LIVE-HISTORY-001.json",
+      ".jmt/task-capsules/JMT-MUSIC-LISTENING-HISTORY-ATOMIC-WRITE-001.json",
       "app/src/main/java/com/music/bitchord/data/stats/ListeningStats.kt",
-      "app/src/main/java/com/music/bitchord/ui/screens/LocalSmartMixSheet.kt",
-      "app/src/test/java/com/music/bitchord/LocalSmartMixSheetTest.kt",
+      "app/src/main/java/com/music/bitchord/data/stats/AtomicBucketFile.kt",
+      "app/src/test/java/com/music/bitchord/data/stats/AtomicBucketFileTest.kt",
       "docs/CURRENT_WORK_STATE.md"
     ],
     "prohibited_paths": [
@@ -35,22 +35,22 @@
       "keystore.properties",
       "*.jks",
       "*.keystore",
-      ".jmt/evidence-ledger.json",
       "production signing, package IDs, providers, network behavior"
     ]
   },
-  "risk_level": "low",
+  "risk_level": "medium",
   "dependencies": [
-    "PR #12 stale-preview snapshot/revision guard; exact base SHA 50160db92e16f946a572de2375b9f9facae362b5"
+    "PR #13 live local-history revision; exact base SHA c2fa4679fba93a9e6d062b93d6e60cbf7914adda"
   ],
   "acceptance_criteria": [
-    "ListeningStats exposes a monotonic revision for successfully persisted or imported device-local listening data.",
-    "LocalSmartMixSheet observes local listening-history revision changes and reloads localTrackSignals when they occur.",
-    "A previously generated preview becomes non-actionable when history revision changes, even if library pageState and liked URIs remain unchanged.",
-    "Existing permission, local-library and liked-state invalidation behavior remains intact.",
-    "No remote/peer listening signals are included in local Smart Mix candidates.",
-    "No queue, playback, provider, network, dependency, application ID or signing behavior changes.",
-    "A regression test proves a live history revision invalidates an otherwise unchanged candidate snapshot."
+    "A successful listening bucket replacement installs the new complete contents without deleting the previous file first.",
+    "A failed replacement leaves the previous persisted bucket intact.",
+    "The persistence callback, ListeningStats.version and localTrackSignalsRevision advance only after successful replacement.",
+    "Temporary files are cleaned up after both successful and failed writes.",
+    "Existing monthly JSON format and local history read compatibility remain unchanged.",
+    "Focused JVM regression tests cover successful replacement and failed replacement.",
+    "Unsupported atomic replacement fails closed, preserves the previous bucket and cleans up the temporary file.",
+    "A regression test covers unsupported atomic replacement without advancing the persistence callback."
   ],
   "verification": [
     "python3 scripts/jmt_eirs.py --check",
@@ -58,11 +58,52 @@
     "python3 -m unittest discover -s tests -p 'test_jmt_eirs.py' -v",
     "./gradlew testDevDebugUnitTest",
     "./gradlew assembleDevDebug",
-    "Android TV and Go checks where repository workflows require them",
-    "Inspect complete diff and verify all checks on exact candidate SHA"
+    "Android TV and Go checks if affected",
+    "Inspect full diff and exact candidate SHA"
   ],
-  "recovery_plan": "Revert only the focused commit on fix/smart-mix-live-history-invalidation. Preserve PR #12 and main; do not rewrite either branch.",
+  "recovery_plan": "Revert only this focused task commit on fix/listening-history-atomic-write. Preserve PR #13, PR #12 and main. The previous monthly bucket remains intact if replacement fails.",
   "status": "in_progress",
-  "next_action": "Create a draft PR stacked on PR #12, then verify EIRS, Android, Go and TV checks on the exact PR head. Do not merge.",
-  "candidate_commit": "4d3bc5aaa692bcf63601d708dc8f49bf5a1a1a58"
+  "next_action": "Obtain human review and perform physical-device acceptance for atomic listening-history persistence and Smart Mix invalidation; keep PR #14 draft and unmerged.",
+  "candidate_commit": "4de70cff57030dd46d5b7c1750504b9740e02434",
+  "verification_evidence": {
+    "exact_candidate_sha": "4de70cff57030dd46d5b7c1750504b9740e02434",
+    "eirs": {
+      "run_id": 53147328759,
+      "job_id": 164578464623,
+      "conclusion": "success"
+    },
+    "android_and_go": {
+      "run_id": 53147328729,
+      "android_job_id": 164578522229,
+      "go_job_id": 164578522588,
+      "conclusion": "success"
+    },
+    "android_tv": {
+      "run_id": 53147328754,
+      "job_id": 164578452348,
+      "conclusion": "success"
+    },
+    "artifacts": [
+      {
+        "run_id": 53147328729,
+        "artifact_id": 18405705779,
+        "name": "bitchord-dev-debug",
+        "size_bytes": 373220932,
+        "sha256": "e72c01abdbc5df8b16dfd503608f6e9024dc6c938c016ca5def505149f14cea6"
+      },
+      {
+        "run_id": 53147328754,
+        "artifact_id": 18405400957,
+        "name": "bitchord-tv-dev-debug",
+        "size_bytes": 101296037,
+        "sha256": "bd721411143586809180d81d1db20e4baf141527025ff5f92361eee2cf4baead"
+      }
+    ],
+    "limitations": [
+      "Android test-report upload and TV build-report upload were skipped",
+      "Artifact digests are GitHub-reported and were not independently recomputed",
+      "No physical-device validation",
+      "No human review recorded"
+    ]
+  }
 }
