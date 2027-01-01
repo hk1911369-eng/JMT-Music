@@ -2,6 +2,7 @@ package com.music.bitchord.data.stats
 
 import java.io.File
 import java.io.IOException
+import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -48,6 +49,40 @@ class AtomicBucketFileTest {
                     move = { _, _ -> throw IOException("simulated replacement failure") },
                 )
             } catch (_: IOException) {
+                failed = true
+            }
+
+            assertTrue(failed)
+            assertEquals("known-good bucket", target.readText())
+            assertFalse(notified)
+            assertEquals(1, directory.listFiles()?.size)
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun unsupportedAtomicReplacementPreservesPreviousBucketAndDoesNotNotify() {
+        val directory = Files.createTempDirectory("jmt-bucket-unsupported").toFile()
+        try {
+            val target = File(directory, "2026-12.json").apply { writeText("known-good bucket") }
+            var notified = false
+            var failed = false
+
+            try {
+                writeTextAtomically(
+                    target = target,
+                    content = "replacement bucket",
+                    onPersisted = { notified = true },
+                    move = { temporary, destination ->
+                        throw AtomicMoveNotSupportedException(
+                            temporary.path,
+                            destination.path,
+                            "simulated filesystem without atomic replacement",
+                        )
+                    },
+                )
+            } catch (_: AtomicMoveNotSupportedException) {
                 failed = true
             }
 
